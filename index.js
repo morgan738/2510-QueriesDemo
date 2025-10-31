@@ -22,6 +22,7 @@ render();
 //////////////////////////////////////////////////////////////
 const recipeList = document.querySelector("#recipeList");
 const singleRecipe = document.querySelector("#singleRecipe");
+const form = document.querySelector("#recipeForm");
 
 //this is state
 let recipes = [];
@@ -47,6 +48,7 @@ const render = () => {
                 ${singleRecipeObj.description}
             </p>
             <img src=${singleRecipeObj.imageUrl}/>
+            <button class="deleteButton" data-id=${singleRecipeObj.id}>Delete</button>
         </div>
     `;
   }
@@ -95,5 +97,65 @@ recipeList.addEventListener("click", (event) => {
      * foundRecipe = singleRecipeObj
      * render()
      */
+  }
+});
+
+const createRecipe = async (newRecipe) => {
+  try {
+    const response = await fetch(
+      "https://fsa-crud-2aa9294fe819.herokuapp.com/api/2510-ftb-et-web-ft/recipes",
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(newRecipe),
+      }
+    );
+    const data = await response.json();
+    console.log(data.data);
+    //fetchRecipes()
+    recipes.push(data.data);
+    render();
+  } catch (error) {
+    console.error(error);
+  }
+};
+
+form.addEventListener("submit", (event) => {
+  event.preventDefault();
+  const formData = new FormData(form);
+  const newRecipe = {
+    name: formData.get("rName"),
+    imageUrl: formData.get("imgURL"),
+    description: formData.get("description"),
+  };
+  //console.log(newRecipe);
+  createRecipe(newRecipe);
+});
+
+const deleteRecipe = async (id) => {
+  try {
+    //console.log(id);
+    await fetch(
+      `https://fsa-crud-2aa9294fe819.herokuapp.com/api/2510-ftb-et-web-ft/recipes/${id}`,
+      {
+        method: "DELETE",
+      }
+    );
+    recipes = recipes.filter((recipe) => {
+      return recipe.id !== id;
+    });
+    singleRecipeObj = null;
+    render();
+  } catch (error) {
+    console.error(error);
+  }
+};
+
+singleRecipe.addEventListener("click", (event) => {
+  if (event.target.classList.contains("deleteButton")) {
+    const id = event.target.getAttribute("data-id") * 1;
+    deleteRecipe(id);
   }
 });
